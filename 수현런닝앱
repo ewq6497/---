@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B1017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="야간러닝">
+<title>역삼 야간 러닝</title>
+<style>
+  :root{
+    --ink:#0B1017; --ink2:#10171F; --surface:#151E29; --surface2:#1C2735;
+    --line:#26313F; --line2:#324054;
+    --text:#EAF0F6; --muted:#8A97A8; --faint:#5D6B7C;
+    --hi:#C6F24E; --hi-dim:#8FB63A; --water:#57B0E6; --amber:#F2B84E; --danger:#F2705B;
+    --sh:0 8px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);color:var(--text);line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 118px);
+    background-image:
+      radial-gradient(120% 60% at 50% -8%, rgba(198,242,78,.10), transparent 60%),
+      radial-gradient(80% 40% at 100% 0%, rgba(87,176,230,.08), transparent 55%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px;}
+
+  header{padding:22px 0 8px;}
+  .eyebrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--hi);box-shadow:0 0 10px var(--hi);animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
+  h1{margin:8px 0 2px;font-size:26px;font-weight:800;letter-spacing:-.02em;}
+  h1 b{color:var(--hi);}
+  .sub{color:var(--muted);font-size:13.5px;}
+
+  .filters{display:flex;gap:7px;overflow-x:auto;padding:14px 0 4px;-webkit-overflow-scrolling:touch;}
+  .filters::-webkit-scrollbar{display:none;}
+  .fchip{flex:none;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .fchip.on{background:var(--hi);color:#0C1206;border-color:var(--hi);}
+
+  .hero{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line2);box-shadow:var(--sh);}
+  .accentbar{height:4px;width:100%;background:var(--hi);}
+  .hero[data-type="하천"] .accentbar,.hero[data-type="한강"] .accentbar,.hero[data-type="호수"] .accentbar{background:var(--water);}
+  .hero[data-type="언덕"] .accentbar{background:var(--amber);}
+  .hero-in{padding:18px 18px 20px;}
+  .tag{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;}
+  .cname{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;line-height:1.25;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+  .chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);color:var(--muted);}
+  .chip.lv-쉬움,.chip.lv-매우쉬움{color:var(--hi);border-color:rgba(198,242,78,.35);}
+  .chip.lv-보통{color:var(--water);border-color:rgba(87,176,230,.35);}
+  .chip.lv-어려움{color:var(--amber);border-color:rgba(242,184,78,.4);}
+
+  .kmrow{display:flex;align-items:flex-end;gap:16px;margin:16px 0 4px;}
+  .km{font-size:60px;font-weight:850;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--hi);text-shadow:0 0 26px rgba(198,242,78,.28);}
+  .hero[data-type="하천"] .km,.hero[data-type="한강"] .km,.hero[data-type="호수"] .km{color:var(--water);text-shadow:0 0 26px rgba(87,176,230,.3);}
+  .hero[data-type="언덕"] .km{color:var(--amber);text-shadow:0 0 26px rgba(242,184,78,.3);}
+  .km small{font-size:20px;font-weight:800;margin-left:4px;color:inherit;}
+  .metric{display:flex;flex-direction:column;gap:2px;padding-bottom:6px;}
+  .metric .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .metric .l{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;}
+  .summary{color:var(--muted);font-size:13.5px;margin:10px 0 0;}
+
+  .pace{display:flex;gap:8px;margin-top:14px;}
+  .pace .p{flex:1;text-align:center;padding:9px 4px;border-radius:12px;background:var(--ink2);border:1px solid var(--line);}
+  .pace .p .pt{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pace .p .pl{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px;}
+
+  .btns{display:flex;gap:10px;margin-top:14px;}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 12px;border-radius:14px;font-size:14px;font-weight:800;text-decoration:none;border:1px solid transparent;cursor:pointer;}
+  .btn-map{background:var(--hi);color:#0C1206;}
+  .hero[data-type="하천"] .btn-map,.hero[data-type="한강"] .btn-map,.hero[data-type="호수"] .btn-map{background:var(--water);color:#04141F;}
+  .hero[data-type="언덕"] .btn-map{background:var(--amber);color:#1B1304;}
+  .btn-alt{background:var(--ink2);color:var(--text);border-color:var(--line2);}
+  .btn:active{transform:translateY(1px);}
+
+  section{margin-top:22px;}
+  .s-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:0 0 12px;}
+  .s-title::before{content:"";width:18px;height:2px;background:var(--hi);border-radius:2px;}
+
+  ol.route{list-style:none;margin:0;padding:0;position:relative;}
+  ol.route::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line2),var(--line));}
+  ol.route li{position:relative;padding:0 0 16px 34px;font-size:14px;}
+  ol.route li:last-child{padding-bottom:0;}
+  ol.route li::before{content:"";position:absolute;left:5px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--hi-dim);}
+  ol.route li:first-child::before{background:var(--hi);border-color:var(--hi);box-shadow:0 0 10px var(--hi);}
+  ol.route li:last-child::before{background:var(--danger);border-color:var(--danger);}
+  ol.route li .d{color:var(--muted);font-size:12.5px;margin-top:2px;}
+
+  .lightbar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted);}
+  .bars{display:flex;gap:3px;}.bars span{width:20px;height:6px;border-radius:2px;background:var(--line);}.bars span.on{background:var(--hi);}
+
+  .note{margin-top:14px;padding:13px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted);}
+  .note b{color:var(--text);}
+  .note[data-tone="warn"]{border-color:rgba(242,184,78,.4);background:rgba(242,184,78,.06);}
+  .note[data-tone="warn"] b{color:var(--amber);}
+
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .info .cell{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:13px;background:var(--surface);border:1px solid var(--line);}
+  .info .cell .ic{font-size:17px;line-height:1.2;}
+  .info .cell .tx .k{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;}
+  .info .cell .tx .v{font-size:13px;font-weight:600;margin-top:1px;}
+  .info .cell.full{grid-column:1 / -1;}
+
+  .list{display:flex;flex-direction:column;gap:9px;}
+  .card{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:15px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s;}
+  .card:active{background:var(--surface2);}
+  .card.active{border-color:var(--hi);background:linear-gradient(120deg,rgba(198,242,78,.08),var(--surface));}
+  .cbadge{flex:none;width:52px;height:52px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ink2);border:1px solid var(--line2);}
+  .cbadge .n{font-size:19px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;color:var(--hi);}
+  .cbadge[data-type="하천"] .n,.cbadge[data-type="한강"] .n,.cbadge[data-type="호수"] .n{color:var(--water);}
+  .cbadge[data-type="언덕"] .n{color:var(--amber);}
+  .cbadge .u{font-size:9.5px;font-weight:700;color:var(--faint);letter-spacing:.08em;margin-top:2px;}
+  .cinfo{flex:1;min-width:0;}
+  .cinfo .nm{font-size:14.5px;font-weight:800;letter-spacing:-.01em;}
+  .cinfo .mt{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badge2{flex:none;font-size:10px;font-weight:800;letter-spacing:.04em;padding:4px 8px;border-radius:999px;}
+  .badge2.today{color:#0C1206;background:var(--hi);}
+  .badge2.drive{color:var(--muted);background:var(--ink2);border:1px solid var(--line);}
+
+  .check{display:flex;flex-direction:column;gap:8px;}
+  .check .row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;}
+  .check .row i{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--hi-dim);display:inline-block;margin-top:2px;position:relative;}
+  .check .row i::after{content:"✓";position:absolute;inset:-2px 0 0 1px;font-size:14px;color:var(--hi);font-weight:900;}
+
+  footer{margin-top:26px;text-align:center;color:var(--faint);font-size:11.5px;line-height:1.7;}
+  footer b{color:var(--muted);}
+
+  /* 타이머 바 (거리+시간+페이스) */
+  .timerbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(11,16,23,.9);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-top:1px solid var(--line2);padding:11px 16px calc(11px + env(safe-area-inset-bottom));}
+  .timerbar .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+  .tstat{flex:1;min-width:0;}
+  .tdist{font-size:34px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--faint);}
+  .tdist.run{color:var(--hi);text-shadow:0 0 18px rgba(198,242,78,.35);}
+  .tdist small{font-size:16px;font-weight:800;margin-left:3px;}
+  .tmeta{font-size:13px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums;}
+  .tmeta b{color:var(--text);font-weight:800;}
+  .gpsst{font-size:11px;margin-top:3px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gpsst.ok{color:var(--hi-dim);}.gpsst.err{color:var(--amber);}
+  .tbtns{display:flex;gap:8px;flex:none;}
+  .tbtn{border:none;border-radius:12px;font-size:14px;font-weight:800;padding:13px 15px;cursor:pointer;}
+  .tbtn.start{background:var(--hi);color:#0C1206;}
+  .tbtn.pause{background:var(--ink2);color:var(--text);border:1px solid var(--line2);}
+  .tbtn.stop{background:rgba(242,112,91,.16);color:var(--danger);border:1px solid rgba(242,112,91,.4);}
+  .tbtn:active{transform:translateY(1px);}
+
+  .toast{position:fixed;left:16px;right:16px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:60;max-width:488px;margin:0 auto;background:var(--surface2);border:1px solid var(--hi);border-radius:16px;padding:16px;box-shadow:var(--sh);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s;}
+  .toast.show{transform:translateY(0);opacity:1;pointer-events:auto;}
+  .toast .th{font-size:13px;font-weight:800;color:var(--hi);letter-spacing:.06em;}
+  .toast .trow{display:flex;gap:16px;margin-top:10px;}
+  .toast .trow .b .v{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums;}
+  .toast .trow .b .l{font-size:11px;color:var(--muted);font-weight:700;margin-top:1px;}
+  .toast .x{position:absolute;top:12px;right:14px;color:var(--muted);font-weight:800;cursor:pointer;}
+
+  @media (prefers-reduced-motion:reduce){.dot{animation:none;}.toast{transition:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="dot"></span> PM 9:00 · 역삼동 697 · 나이트 런</div>
+    <h1>오늘의 <b>러닝 코스</b></h1>
+    <div class="sub" id="dateline">—</div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="hero" id="hero" data-type="하천">
+    <div class="accentbar"></div>
+    <div class="hero-in">
+      <div class="tag" id="h-tag">오늘의 코스</div>
+      <div class="cname" id="h-name">—</div>
+      <div class="chips" id="h-chips"></div>
+      <div class="kmrow">
+        <div class="km" id="h-km">0<small>km</small></div>
+        <div class="metric"><span class="v" id="h-time">–</span><span class="l">예상 시간</span></div>
+        <div class="metric"><span class="v" id="h-terrain">–</span><span class="l">지형</span></div>
+      </div>
+      <p class="summary" id="h-summary">—</p>
+      <div class="pace" id="h-pace"></div>
+      <div class="btns">
+        <a class="btn btn-map" id="h-map" target="_blank" rel="noopener">🗺️ 지도 열기</a>
+        <button class="btn btn-alt" id="h-shuffle">🔀 다른 코스</button>
+      </div>
+    </div>
+  </div>
+
+  <section><div class="s-title">코스 경로</div>
+    <ol class="route" id="route"></ol>
+    <div class="lightbar">야간 조명 <span class="bars" id="lightbars"></span><span id="lighttext"></span></div>
+    <div class="note" id="cnote"></div>
+  </section>
+
+  <section><div class="s-title">주변 정보</div><div class="info" id="info"></div></section>
+
+  <section><div class="s-title">전체 코스 · 매일 자동 변경</div><div class="list" id="list"></div></section>
+
+  <section><div class="s-title">밤 9시 러닝 체크</div>
+    <div class="check">
+      <div class="row"><i></i><span>밝은 색·반사 소재 착용, 라이트 켜기</span></div>
+      <div class="row"><i></i><span>이어폰은 한쪽만 — 뒤차·자전거 소리 확인</span></div>
+      <div class="row"><i></i><span>가족·지인에게 코스·위치 공유</span></div>
+      <div class="row"><i></i><span>조명 있는 구간 우선, 어두운 숲길·후미진 골목 회피</span></div>
+      <div class="row"><i></i><span>데스티네이션 코스는 도착 후 준비운동 5분</span></div>
+    </div>
+  </section>
+
+  <footer>
+    홈 코스는 <b>역삼동 697 출발·복귀</b>, 데스티네이션 코스는 <b>현지</b> 기준입니다.<br>
+    시작을 누르면 <b>GPS로 실제 거리</b>가 기록됩니다(오차 ±5% 내외) · 화면을 잠가도 시간은 계속 흐릅니다.<br>
+    홈 화면에 <b>추가</b>하면 오프라인 앱처럼 전체화면으로 실행됩니다.
+  </footer>
+</div>
+
+<div class="toast" id="toast">
+  <span class="x" id="toastX">✕</span>
+  <div class="th">🏁 러닝 완료 · 수고하셨습니다</div>
+  <div class="trow">
+    <div class="b"><div class="v" id="t-dist">–</div><div class="l">달린 거리(GPS)</div></div>
+    <div class="b"><div class="v" id="t-total">–</div><div class="l">총 시간</div></div>
+    <div class="b"><div class="v" id="t-pace">–</div><div class="l">평균 페이스</div></div>
+  </div>
+</div>
+
+<div class="timerbar"><div class="in">
+  <div class="tstat">
+    <div class="tdist" id="dist">0.00<small>km</small></div>
+    <div class="tmeta"><b id="clock">00:00</b> · <span id="pace">–</span></div>
+    <div class="gpsst" id="gpsst">시작을 누르면 거리·시간이 기록됩니다</div>
+  </div>
+  <div class="tbtns">
+    <button class="tbtn start" id="btnStart">시작</button>
+    <button class="tbtn pause" id="btnPause" style="display:none">일시정지</button>
+    <button class="tbtn stop" id="btnStop" style="display:none">완료</button>
+  </div>
+</div></div>
+
+<script>
+// ───────────────── 코스 데이터 ─────────────────
+// start:"홈"(역삼동697 출발·복귀) | "데스티"(현지 코스, drive=차 소요)
+const COURSES = [
+  {name:"양재천 입문런",km:5.0,time:"33분",level:"보통",type:"하천",region:"양재천",start:"홈",terrain:"하천변",light:3,map:"양재천 영동6교",
+   summary:"강남 대표 러닝 코스. 매봉역 방향으로 내려가 양재천 본류를 왕복합니다.",
+   route:[["역삼동 697 출발","선릉로 → 매봉역 방향"],["양재천 진입(약 1.3km)","영동6교 부근"],["하류(대치·개포) 왕복","조명 본류 약 2.4km"],["역삼동 697 복귀","총 약 5.0km"]],
+   info:[["🚻","화장실","하천 공원 화장실"],["🏪","편의점·식수","진입로 주변"],["🛣️","노면","우레탄·보도 평지"],["📍","가는 법","집에서 도보 약 1.3km"]],
+   note:["info","<b>초·중급 표준 코스.</b> 양재천 본류는 24시간·조명 양호해 야간에 가장 무난합니다."]},
+
+  {name:"동네 워밍업 루프",km:3.0,time:"20분",level:"쉬움",type:"도심",region:"도심",start:"홈",terrain:"도심 평지",light:3,map:"한티역",
+   summary:"밝은 대로만 도는 짧은 순환. 컨디션 점검·입문용입니다.",
+   route:[["역삼동 697 출발","선릉로 남쪽"],["한티역 사거리","도곡로 우회전"],["언주로 → 테헤란로 북상","완주"],["역삼동 697 복귀","총 약 3.0km"]],
+   info:[["🚻","화장실","지하철역·건물"],["🏪","편의점·식수","대로변 다수"],["🛣️","노면","보도블럭 평지"],["📍","가는 법","집 앞 출발"]],
+   note:["info","<b>가장 짧고 밝은 코스.</b> 신호 대기는 인터벌 쉬어가기로 활용하세요."]},
+
+  {name:"석촌호수 러닝(2바퀴)",km:5.0,time:"32분",level:"보통",type:"호수",region:"송파",start:"데스티",drive:"차 약 20분",terrain:"호수 둘레 우레탄",light:3,map:"석촌호수",
+   summary:"둘레 약 2.5km 인기 조깅 트랙 2바퀴. 100m마다 거리 표시가 있어 페이스 잡기 좋습니다.",
+   route:[["서호 카페거리 출발","트랙 기점(0m)"],["서호→잠실호수교→동호","1바퀴 약 2.5km"],["한 바퀴 더","2바퀴 약 5.0km"],["도착","롯데타워 야경"]],
+   info:[["🚻","화장실","호수 곳곳 다수"],["🏪","편의점·식수","주변·롯데몰"],["🅿️","주차","롯데·공영 유료"],["🚇","가는 법","2·8호선 잠실역 3번 · 9호선 석촌역 / 차 약 20분"]],
+   note:["info","<b>평지 우레탄이라 무릎 부담 적음.</b> 저녁엔 조명·인파 많아 야간 단독 러닝 안전."]},
+
+  {name:"반포·잠원 한강 리버런",km:6.0,time:"39분",level:"보통",type:"한강",region:"한강",start:"데스티",drive:"차 약 15~20분",terrain:"강변 평지",light:3,map:"반포한강공원",
+   summary:"세빛섬·반포대교 무지개분수를 끼고 강변을 왕복하는 야경 코스입니다.",
+   route:[["세빛섬 출발","강변 산책로 진입"],["잠원 방향 상류","강변 약 3km"],["반환","반포대교 분수 감상"],["세빛섬 복귀","총 약 6.0km"]],
+   info:[["🚻","화장실","공원 곳곳"],["🏪","편의점·식수","한강 편의점·라면"],["🅿️","주차","공원 주차장 유료"],["🚇","가는 법","9호선 신반포 · 3호선 잠원 / 차 약 15~20분"]],
+   note:["info","<b>완전 평지·조명 우수.</b> 자전거 도로와 보행로를 구분해 뛰세요."]},
+
+  {name:"잠실한강공원 리버런",km:6.0,time:"39분",level:"보통",type:"한강",region:"한강",start:"데스티",drive:"차 약 20분",terrain:"강변 평지",light:3,map:"잠실한강공원",
+   summary:"잠실철교~잠실보 구간의 넓은 강변을 왕복합니다. 롯데타워 야경이 압권입니다.",
+   route:[["잠실한강공원 출발","강변 진입"],["잠실철교 방향","강변 약 3km"],["반환","잠실보 부근 회차"],["원점 복귀","총 약 6.0km"]],
+   info:[["🚻","화장실","공원 곳곳"],["🏪","편의점·식수","한강 편의점"],["🅿️","주차","잠실한강 주차장 유료"],["🚇","가는 법","2호선 잠실나루 · 8호선 잠실 / 차 약 20분"]],
+   note:["info","<b>가로등·CCTV 잘 갖춰져 야간 러닝 적합.</b> 자전거도로와 분리돼 안전합니다."]},
+
+  {name:"올림픽공원 5km 순환",km:5.0,time:"33분",level:"보통",type:"공원",region:"송파",start:"데스티",drive:"차 약 20분",terrain:"우레탄·흙·아스팔트",light:3,map:"올림픽공원 평화의문",
+   summary:"평화의 문에서 몽촌토성을 도는 공식 5km 순환. 러너들의 '인생 코스'입니다.",
+   route:[["평화의 문 출발","동1문/공식 5km 코스 표지"],["몽촌토성 순환","토성의 길 언덕 포함"],["외곽 주요로","조명 구간"],["평화의 문 복귀","총 약 5.0km"]],
+   info:[["🚻","화장실","공원 내 다수"],["🏪","편의점·식수","주변 편의점"],["🅿️","주차","10분 600원·일 최대 2만"],["🚇","가는 법","5·9호선 올림픽공원역 3·4번 / 차 약 20분"]],
+   note:["info","<b>공식 5·7.5·10km 코스 표시가 있어 거리 조절이 쉬움.</b> 야간 조명 양호."]},
+
+  {name:"탄천 리버런",km:6.0,time:"39분",level:"보통",type:"하천",region:"탄천",start:"데스티",drive:"차 약 12분",terrain:"하천변 평지",light:2,map:"탄천 대치동",
+   summary:"양재천과 만나 한강까지 이어지는 탄천 본류를 왕복하는 시원한 코스입니다.",
+   route:[["탄천 진입(대치)","하천길 진입"],["한강 방향 하류","본류 약 3km"],["반환","무리 없는 지점 회차"],["원점 복귀","총 약 6.0km"]],
+   info:[["🚻","화장실","하천 공원 화장실"],["🏪","편의점·식수","진입로 주변"],["🛣️","노면","우레탄·보도"],["🚇","가는 법","분당선 한티·대치 인근 / 차 약 12분"]],
+   note:["warn","<b>일부 구간 조명이 약합니다.</b> 라이트 필수, 인적 드문 구간은 속도를 낮추세요."]},
+
+  {name:"양재시민의숲(매헌)",km:4.0,time:"27분",level:"보통",type:"공원",region:"서초",start:"데스티",drive:"차 약 13분",terrain:"숲길·데크",light:2,map:"양재시민의숲",
+   summary:"울창한 나무 터널이 매력인 서초의 숲 공원. 내부 산책로를 도는 힐링 코스입니다.",
+   route:[["매헌 시민의숲 입구","공원 진입"],["숲길 순환","포장·데크 구간"],["둘레 조명 구간","야간엔 밝은 길 위주"],["입구 복귀","총 약 4.0km"]],
+   info:[["🚻","화장실","공원 화장실"],["🏪","편의점·식수","양재역 주변"],["🅿️","주차","공영 유료 주차장"],["🚇","가는 법","신분당선 양재시민의숲역 / 차 약 13분"]],
+   note:["warn","<b>야간 숲길은 어둡습니다.</b> 내부 깊은 길 대신 조명 있는 둘레·주요 포장길 위주로 뛰세요."]},
+
+  {name:"서울숲 힐링런",km:5.0,time:"33분",level:"보통",type:"공원",region:"성수",start:"데스티",drive:"차 약 20분",terrain:"포장·흙·데크",light:2,map:"서울숲",
+   summary:"호수·숲·수변을 잇는 성수동 대표 러닝 명소. 공원 한 바퀴가 약 3km입니다.",
+   route:[["서울숲역 3번 출발","공원 진입"],["문화예술공원 한 바퀴","약 3km"],["한강수변공원 연장","+약 2km"],["원점 복귀","총 약 5.0km"]],
+   info:[["🚻","화장실","공원 곳곳 다수"],["🏪","편의점·식수","주변 많음"],["🅿️","주차","서울숲 주차장 유료"],["🚇","가는 법","분당선 서울숲역 3번 / 차 약 20분(피크 시 더 걸림)"]],
+   note:["warn","<b>강 건너라 이동 시간이 다소 깁니다.</b> 야간엔 조명 있는 주요 포장길·수변 위주로 이용하세요."]},
+
+  {name:"선정릉 산책로",km:4.0,time:"26분",level:"쉬움",type:"공원",region:"선정릉",start:"데스티",drive:"도보 약 10분",terrain:"흙길·데크",light:2,map:"선정릉",
+   summary:"도심 속 왕릉 숲길. 내부 산책로를 2바퀴 도는 힐링 코스입니다.",
+   route:[["선정릉 정문 입장","재실·은행나무"],["선릉→정릉 숲길","내부 약 2km"],["한 바퀴 더","2바퀴 약 4.0km"],["정문 복귀","—"]],
+   info:[["🎫","입장","1,000원·강남구민 50% / 월요일 휴무"],["🚻","화장실","입장 후 이용"],["🅿️","주차","유료 주차장"],["🚶","가는 법","집에서 도보 약 10분 · 2호선 선릉역 8번"]],
+   note:["warn","<b>내부는 3~10월 21시 폐장(매표 20시)·월요일 휴무.</b> 밤 9시엔 폐장이니 낮·이른 저녁에 뛰거나 선릉로 둘레 도로로 대체하세요."]},
+
+  {name:"회복 조깅",km:3.5,time:"23분",level:"매우쉬움",type:"도심",region:"도심",start:"홈",terrain:"도심 평지",light:3,map:"선릉역",
+   summary:"힘든 러닝 다음 날 가볍게 풀어주는 저강도 회복 코스입니다.",
+   route:[["역삼동 697 출발","선릉로 짧은 루프"],["대로+골목 완주","대화 가능한 페이스"],["역삼동 697 복귀","총 약 3.5km"]],
+   info:[["🚻","화장실","지하철역·건물"],["🏪","편의점·식수","대로변 다수"],["🛣️","노면","보도블럭 평지"],["📍","가는 법","집 앞 출발"]],
+   note:["info","<b>심박을 낮게.</b> 숨이 차면 걷기를 섞으세요. 근육 회복이 목적입니다."]},
+
+  {name:"테헤란로 시티 나이트런",km:7.0,time:"46분",level:"보통",type:"도심",region:"도심",start:"홈",terrain:"도심 대로",light:3,map:"강남역",
+   summary:"테헤란로를 따라 강남역~삼성역을 잇는 밝고 활기찬 야경 코스입니다.",
+   route:[["역삼동 697 출발","테헤란로 진입"],["역삼역→강남역","반환"],["선릉역→삼성역·코엑스","인파·조명 많음"],["역삼동 697 복귀","총 약 7.0km"]],
+   info:[["🚻","화장실","지하철역·코엑스"],["🏪","편의점·식수","대로변 매우 많음"],["🛣️","노면","보도블럭 평지"],["📍","가는 법","집 앞 출발"]],
+   note:["info","<b>가장 밝고 사람 많은 코스.</b> 야간 단독 러닝 안전성 최상."]},
+
+  {name:"매봉산·도곡공원 언덕런",km:6.0,time:"42분",level:"어려움",type:"언덕",region:"도심",start:"홈",terrain:"언덕·공원",light:2,map:"도곡근린공원",
+   summary:"도곡근린공원~매봉산 자락의 완만한 언덕을 반복하는 근력·심폐 코스입니다.",
+   route:[["역삼동 697 출발","도곡동 방향"],["도곡근린공원","공원 둘레 조명"],["매봉산 언덕 반복(2~3회)","오르막 인터벌"],["복귀","총 약 6.0km"]],
+   info:[["🚻","화장실","공원 화장실"],["💪","시설","매봉산 정상 무료 야외 헬스장"],["🛣️","노면","흙길·데크(야간 어두움)"],["📍","가는 법","집에서 도보 약 1.5km"]],
+   note:["warn","<b>야간 숲길·정상부는 어둡습니다.</b> 조명 있는 공원 둘레·단지변 위주로 언덕만 활용하세요."]},
+
+  {name:"양재천 롱런",km:8.0,time:"52분",level:"어려움",type:"하천",region:"양재천",start:"홈",terrain:"하천변",light:2,map:"양재천 대치동",
+   summary:"양재천 본류를 하류로 길게 밟는 지구력 코스입니다.",
+   route:[["역삼동 697 출발","매봉역 방향 진입"],["하류(대치·개포) 롱런","본류 약 2.7km"],["반환","무리 없는 지점"],["역삼동 697 복귀","총 약 8.0km"]],
+   info:[["🚻","화장실","하천 공원 화장실"],["🏪","편의점·식수","진입로 주변"],["🛣️","노면","우레탄·보도"],["📍","가는 법","집에서 도보 약 1.3km"]],
+   note:["warn","<b>하류 일부는 조명이 약합니다.</b> 라이트 필수, 인적 드문 구간은 속도를 낮추세요."]},
+
+  {name:"양재천 칸트의 산책로 롱런",km:10.0,time:"65분",level:"어려움",type:"하천",region:"양재천",start:"홈",terrain:"하천변 롱런",light:2,map:"양재천 칸트의 산책로",
+   summary:"양재천 상류 칸트의 산책로 방향까지 왕복하는 최장거리 코스입니다.",
+   route:[["역삼동 697 출발","매봉역 방향 진입"],["상류(양재역·칸트의 산책로)","본류 약 3.5km"],["반환","페이스 배분이 관건"],["역삼동 697 복귀","총 약 10.0km"]],
+   info:[["🚻","화장실","하천 공원 화장실"],["🏪","편의점·식수","진입로 주변(중간 드묾)"],["🛣️","노면","우레탄·보도"],["📍","가는 법","집에서 도보 약 1.3km"]],
+   note:["warn","<b>최장 코스 — 컨디션 좋은 날만.</b> 상류 일부는 조명이 약하니 라이트·물 지참하세요."]},
+];
+
+const REGIONS = ["전체","양재천","한강","탄천","송파","서초","성수","선정릉","도심"];
+const DAY = Math.floor(Date.now()/864e5);
+const todayIdx = ((DAY % COURSES.length)+COURSES.length)%COURSES.length;
+let idx = todayIdx, filter = "전체";
+const $ = s => document.querySelector(s);
+
+// 설치용 매니페스트·아이콘 (홈 화면 추가 시 앱처럼)
+(function(){
+  const icon = "data:image/svg+xml,"+encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#0B1017'/><circle cx='256' cy='168' r='46' fill='#C6F24E'/><path d='M168 372 Q256 286 344 372' stroke='#C6F24E' stroke-width='30' fill='none' stroke-linecap='round'/></svg>");
+  const mani = {name:"역삼 야간 러닝",short_name:"야간러닝",display:"standalone",background_color:"#0B1017",theme_color:"#0B1017",start_url:".",icons:[{src:icon,sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]};
+  const add=(rel,href,extra)=>{const l=document.createElement("link");l.rel=rel;l.href=href;if(extra)Object.assign(l,extra);document.head.appendChild(l);};
+  add("manifest","data:application/manifest+json,"+encodeURIComponent(JSON.stringify(mani)));
+  add("apple-touch-icon",icon);add("icon",icon);
+})();
+
+function buildFilters(){
+  $("#filters").innerHTML=REGIONS.map(r=>`<div class="fchip ${r===filter?'on':''}" data-r="${r}">${r}</div>`).join("");
+  document.querySelectorAll(".fchip").forEach(el=>el.addEventListener("click",()=>{filter=el.dataset.r;buildFilters();buildList();}));
+}
+function fmtDate(){const d=new Date(),days=["일","월","화","수","목","금","토"];return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()} (${days[d.getDay()]}) · 밤 러닝`;}
+function paceStr(sec){const m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}'${String(s).padStart(2,'0')}"`;}
+function totalTime(km,p){return `${Math.floor(km*p/60)}분`;}
+
+function render(i){
+  const c=COURSES[i];
+  $("#dateline").textContent=fmtDate();
+  const hero=$("#hero");hero.dataset.type=c.type;
+  $("#h-tag").textContent=(i===todayIdx)?"오늘의 코스":"선택한 코스";
+  $("#h-name").textContent=c.name;
+  $("#h-km").innerHTML=c.km.toFixed(1).replace(/\.0$/,'')+"<small>km</small>";
+  $("#h-time").textContent=c.time;$("#h-terrain").textContent=c.terrain;$("#h-summary").textContent=c.summary;
+  $("#h-chips").innerHTML=`<span class="chip lv-${c.level}">${c.level}</span><span class="chip">${c.region}</span>`+
+    `<span class="chip">${c.start==="홈"?"집 출발":(c.drive||"현지 코스")}</span>`;
+  $("#h-pace").innerHTML=[["천천히",420],["보통",390],["빠르게",360]].map(([l,p])=>
+    `<div class="p"><div class="pt">${totalTime(c.km,p)}</div><div class="pl">${l} ${paceStr(p)}/km</div></div>`).join("");
+  $("#h-map").href="https://map.naver.com/p/search/"+encodeURIComponent(c.map);
+  $("#route").innerHTML=c.route.map(([t,d])=>`<li><div>${t}</div><div class="d">${d}</div></li>`).join("");
+  const bars=$("#lightbars");bars.innerHTML="";for(let b=0;b<3;b++){const sp=document.createElement("span");if(b<c.light)sp.className="on";bars.appendChild(sp);}
+  $("#lighttext").textContent=["","약함 · 라이트 필수","보통","양호"][c.light];
+  const n=$("#cnote");n.dataset.tone=c.note[0];n.innerHTML=c.note[1];
+  $("#info").innerHTML=c.info.map(([ic,k,v],j)=>`<div class="cell ${(c.info.length%2===1&&j===c.info.length-1)?'full':''}"><span class="ic">${ic}</span><span class="tx"><span class="k">${k}</span><span class="v">${v}</span></span></div>`).join("");
+  buildList();
+  try{localStorage.setItem("rc_last",i);}catch(e){}
+}
+function buildList(){
+  const items=COURSES.map((c,i)=>({c,i})).filter(o=>filter==="전체"||o.c.region===filter);
+  $("#list").innerHTML=items.map(({c,i})=>`
+    <div class="card ${i===idx?'active':''}" data-i="${i}">
+      <div class="cbadge" data-type="${c.type}"><span class="n">${c.km.toFixed(1).replace(/\.0$/,'')}</span><span class="u">KM</span></div>
+      <div class="cinfo"><div class="nm">${c.name}</div><div class="mt">${c.level} · ${c.terrain} · ${c.time}</div></div>
+      ${i===todayIdx?'<span class="badge2 today">오늘</span>':(c.start!=="홈"?`<span class="badge2 drive">${c.drive||'현지'}</span>`:'')}
+    </div>`).join("");
+  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>{idx=+el.dataset.i;render(idx);window.scrollTo({top:0,behavior:"smooth"});}));
+}
+$("#h-shuffle").addEventListener("click",()=>{
+  const pool=COURSES.map((_,i)=>i).filter(i=>filter==="전체"||COURSES[i].region===filter);
+  let n;do{n=pool[Math.floor(Math.random()*pool.length)];}while(n===idx&&pool.length>1);idx=n;render(idx);
+});
+
+// ───────────────── 타이머 + GPS 거리 ─────────────────
+let T={state:"idle",start:0,acc:0,dist:0};   // dist: 누적 미터
+try{const s=localStorage.getItem("rc_timer");if(s)T=Object.assign(T,JSON.parse(s));}catch(e){}
+function saveT(){try{localStorage.setItem("rc_timer",JSON.stringify(T));}catch(e){}}
+function elapsedMs(){return T.acc+(T.state==="running"?Date.now()-T.start:0);}
+function fmtClock(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60,p=n=>String(n).padStart(2,'0');return h>0?`${h}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`;}
+
+// GPS
+let watchId=null, lastFix=null;
+function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLa=rad(b.lat-a.lat),dLo=rad(b.lng-a.lng),
+  s=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+function setGps(msg,cls){const el=$("#gpsst");el.textContent=msg;el.className="gpsst"+(cls?" "+cls:"");}
+function startGPS(){
+  if(!("geolocation" in navigator)){setGps("이 기기는 GPS 거리 측정을 지원하지 않아요 — 시간만 기록","err");return;}
+  setGps("GPS 연결 중… 위치 권한을 허용해 주세요");
+  lastFix=null;
+  try{
+    watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  }catch(e){setGps("GPS 시작 실패 — 시간만 기록","err");}
+}
+function stopGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;}}
+function onPos(p){
+  const a=p.coords.accuracy, cur={lat:p.coords.latitude,lng:p.coords.longitude,t:p.timestamp,sp:p.coords.speed};
+  if(a>30){setGps("GPS 정확도 확보 중…("+Math.round(a)+"m)");return;}
+  if(lastFix){
+    const d=haversine(lastFix,cur), dt=(cur.t-lastFix.t)/1000, v=dt>0?d/dt:0;
+    const moving=(cur.sp!=null&&cur.sp>=0)?cur.sp>0.6:(d>=3);
+    if(moving && d>=2 && d<200 && v<8){ T.dist+=d; }
+  }
+  lastFix=cur; saveT(); updateBar();
+  setGps("GPS 연결됨 · 실시간 거리 기록 중","ok");
+}
+function onErr(e){
+  if(e.code===1) setGps("위치 권한이 거부됨 — 설정에서 허용하면 거리 기록 · 지금은 시간만","err");
+  else if(e.code===2) setGps("위치를 찾을 수 없음 — 하늘이 트인 곳에서 재시도 · 시간만 기록","err");
+  else setGps("GPS 신호 대기 중…");
+}
+
+const clock=$("#clock"),distEl=$("#dist"),paceEl=$("#pace"),
+  btnStart=$("#btnStart"),btnPause=$("#btnPause"),btnStop=$("#btnStop");
+function updateBar(){
+  const ms=elapsedMs(), km=T.dist/1000;
+  clock.textContent=fmtClock(ms);
+  distEl.innerHTML=km.toFixed(2)+"<small>km</small>";
+  distEl.classList.toggle("run",T.state==="running");
+  if(km>=0.05){paceEl.textContent="페이스 "+paceStr((ms/1000)/km)+"/km";}
+  else{paceEl.textContent=(T.state==="idle")?"–":"페이스 측정 중…";}
+}
+function syncUI(){
+  updateBar();
+  btnStart.style.display=(T.state==="running")?"none":"inline-block";
+  btnStart.textContent=(T.state==="paused")?"이어서":"시작";
+  btnPause.style.display=(T.state==="running")?"inline-block":"none";
+  btnStop.style.display=(T.state!=="idle")?"inline-block":"none";
+  if(T.state==="idle"&&!watchId)setGps("시작을 누르면 거리·시간이 기록됩니다");
+}
+btnStart.addEventListener("click",()=>{
+  if(T.state==="idle"){T={state:"running",start:Date.now(),acc:0,dist:0};}
+  else if(T.state==="paused"){T.state="running";T.start=Date.now();}
+  hideToast();startGPS();saveT();syncUI();
+});
+btnPause.addEventListener("click",()=>{
+  if(T.state==="running"){T.acc+=Date.now()-T.start;T.state="paused";stopGPS();lastFix=null;setGps("일시정지 — 이어서를 누르면 계속 기록");saveT();syncUI();}
+});
+btnStop.addEventListener("click",()=>{
+  const ms=elapsedMs(),km=T.dist/1000;stopGPS();lastFix=null;
+  showToast(ms,km);
+  T={state:"idle",start:0,acc:0,dist:0};saveT();syncUI();
+});
+function tick(){updateBar();requestAnimationFrame(()=>setTimeout(tick,250));}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncUI();});
+
+// 완료 요약
+const toast=$("#toast");
+function showToast(ms,km){
+  const useGps=km>=0.05, c=COURSES[idx], sec=ms/1000;
+  $("#t-dist").textContent=useGps?km.toFixed(2)+"km":"("+c.km.toFixed(1).replace(/\.0$/,'')+"km)";
+  $("#t-total").textContent=fmtClock(ms);
+  $("#t-pace").textContent=useGps?paceStr(sec/km)+"/km":(sec>0?paceStr(sec/c.km)+"/km":"–");
+  toast.classList.add("show");
+}
+function hideToast(){toast.classList.remove("show");}
+$("#toastX").addEventListener("click",hideToast);
+
+// 초기화
+try{const l=localStorage.getItem("rc_last");if(l!==null&&COURSES[+l])idx=+l;}catch(e){}
+buildFilters();render(idx);
+if(T.state==="running"){startGPS();}   // 새로고침 후 러닝 이어가기
+syncUI();tick();
+</script>
+</body>
+</html>
